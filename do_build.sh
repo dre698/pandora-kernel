@@ -49,6 +49,12 @@ if [[ "$build_opts" == *x* ]]; then
     u_param=true
 fi
 
+# Check for NadekoSU param
+n_param=false
+if [[ "$build_opts" == *n* ]]; then
+    n_param=true
+fi
+
 first_build_done=false
 
 run_build() {
@@ -91,6 +97,7 @@ for device_name in "${devices_to_process[@]}"; do
     if $k_param; then
         ksu_opts="${build_opts//s/}"  # Remove SukiSU flag for KernelSU builds
         ksu_opts="${ksu_opts//x/}"   # Also remove XXKSU flag if present
+        ksu_opts="${ksu_opts//n/}"
         run_build "$device_name" "$ksu_opts"
     fi
 
@@ -98,6 +105,7 @@ for device_name in "${devices_to_process[@]}"; do
     if $s_param; then
         suki_opts="${build_opts//k/}"  # Remove KernelSU flag for SukiSU builds
         suki_opts="${suki_opts//x/}"   # Also remove XXKSU flag if present
+        suki_opts="${suki_opts//n/}"
         run_build "$device_name" "$suki_opts"
     fi
 
@@ -105,14 +113,24 @@ for device_name in "${devices_to_process[@]}"; do
     if $u_param; then
         xxksu_opts="${build_opts//k/}"  # Remove KernelSU flag for XXKSU builds
         xxksu_opts="${xxksu_opts//s/}"   # Remove SukiSU flag if present
+        xxksu_opts="${xxksu_opts//n/}"
         run_build "$device_name" "$xxksu_opts"
     fi
 
+    # NadekoSU Build
+    if $n_param; then
+        nadeko_opts="${build_opts//k/}"
+        nadeko_opts="${nadeko_opts//s/}"
+        nadeko_opts="${nadeko_opts//x/}"
+        run_build "$device_name" "$nadeko_opts"
+    fi
+
     # Vanilla Build
-    if (! $k_param && ! $s_param && ! $u_param) || ($f_param && ($k_param || $s_param || $u_param)); then
+    if (! $k_param && ! $s_param && ! $u_param && ! $n_param) || ($f_param && ($k_param || $s_param || $u_param || $n_param)); then
         vanilla_opts="${build_opts//k/}"
         vanilla_opts="${vanilla_opts//s/}"
         vanilla_opts="${vanilla_opts//x/}"
+        vanilla_opts="${vanilla_opts//n/}"
         run_build "$device_name" "$vanilla_opts"
     fi
 done

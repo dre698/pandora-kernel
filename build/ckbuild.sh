@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Build script for FloppyKernel (ginkgo).
+# Build script for Pandora Kernel (ginkgo).
 # Based on build script for Quicksilver, by Ghostrider.
 # Copyright (C) 2020-2021 Adithya R. (original version)
 # Copyright (C) 2022-2025 Flopster101 (rewrite)
@@ -66,7 +66,7 @@ fi
 # Other
 DEFAULT_DEFCONFIG="vendor/trinket-perf_defconfig"
 BASE_FRAGMENT="vendor/xiaomi-trinket.config"
-KERNEL_URL="https://github.com/Flopster101/flop_ginkgo_kernel"
+KERNEL_URL="${KERNEL_URL:-https://github.com/${GITHUB_REPOSITORY:-pandora/pandora-kernel}}"
 AK3_URL="https://github.com/Flopster101/AnyKernel3"
 SECONDS=0 # builtin bash timer
 DATE="$(date '+%Y%m%d-%H%M')"
@@ -95,8 +95,8 @@ IN_DTBO_LAUREL="out/arch/arm64/boot/dts/xiaomi/laurel_sprout-trinket-overlay.dtb
 
 ## Customizable vars
 
-# FloppyKernel version
-FK_VER="v2.0b"
+# Pandora version
+PK_VER="v1.0"
 
 # Toggles
 USE_CCACHE=1
@@ -108,6 +108,7 @@ DROIDSPACES=1
 DO_KSU=0
 DO_SUKI=0
 DO_XXKSU=0
+DO_NADEKO=0
 DO_CLEAN=0
 DO_MENUCONFIG=0
 IS_RELEASE=0
@@ -127,6 +128,10 @@ for arg in "$@"; do
     if [[ "$arg" == *s* ]]; then
         log_info "BakaSU argument passed, a BakaSU build will be made"
         DO_SUKI=1
+    fi
+    if [[ "$arg" == *n* ]]; then
+        log_info "NadekoSU argument passed, a NadekoSU build will be made"
+        DO_NADEKO=1
     fi
     if [[ "$arg" == *x* ]]; then
         log_info "XXKSU argument passed, an XXKSU build will be made"
@@ -163,6 +168,7 @@ KSU_COUNT=0
 [ "$DO_KSU" == "1" ] && KSU_COUNT=$((KSU_COUNT + 1))
 [ "$DO_SUKI" == "1" ] && KSU_COUNT=$((KSU_COUNT + 1))
 [ "$DO_XXKSU" == "1" ] && KSU_COUNT=$((KSU_COUNT + 1))
+[ "$DO_NADEKO" == "1" ] && KSU_COUNT=$((KSU_COUNT + 1))
 if [ "$KSU_COUNT" -gt 1 ]; then
     log_err "Multiple SU variants are mutually exclusive. Please select only one."
     exit 1
@@ -206,6 +212,9 @@ if [[ "$DO_KSU" == "1" ]]; then
 elif [ "$DO_SUKI" == "1" ]; then
     CK_TYPE="BakaSU-SUSFS"
     CK_TYPE_SHORT="BK"
+elif [ "$DO_NADEKO" == "1" ]; then
+    CK_TYPE="NadekoSU-SUSFS"
+    CK_TYPE_SHORT="NS"
 elif [ "$DO_XXKSU" == "1" ]; then
     CK_TYPE="XXKSU-SUSFS"
     CK_TYPE_SHORT="XXK"
@@ -213,12 +222,12 @@ else
     CK_TYPE="Vanilla"
     CK_TYPE_SHORT="V"
 fi
-ZIP_PATH="$KDIR/build/Floppy_$FK_VER-$CK_TYPE-$CODENAME-$DATE.zip"
+ZIP_PATH="$KDIR/build/Pandora_$PK_VER-$CK_TYPE-$CODENAME-$DATE.zip"
 
 echo -e "\n$(log_info "Build info:")
 - Device: $DEVICE ($CODENAME)
 - Addons: $CK_TYPE
-- FloppyKernel version: $FK_VER
+- Pandora version: $PK_VER
 - Linux version: $LINUX_VER
 - Defconfig: $DEFCONFIG
 - Build date: $DATE

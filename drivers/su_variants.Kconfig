@@ -16,6 +16,12 @@ config KSU_SUKI
 	help
 	  Enable SukiSU Ultra with SUSFS support.
 
+config KSU_NADEKO
+	bool "NadekoSU"
+	select OVERLAY_FS
+	help
+	  Enable NadekoSU with SUSFS support.
+
 config KSU_XXKSU
 	bool "XXKSU"
 	select OVERLAY_FS
@@ -27,7 +33,7 @@ endchoice
 
 choice
 	prompt "Hook method"
-	depends on KSU_NEXT || KSU_SUKI || KSU_XXKSU
+	depends on KSU_NEXT || KSU_SUKI || KSU_NADEKO || KSU_XXKSU
 	default KSU_KPROBES_HOOK
 	help
 	  Select which hook method to use.
@@ -65,6 +71,10 @@ endif
 
 if KSU_SUKI
 source "drivers/sukisu/kernel/Kconfig"
+endif
+
+if KSU_NADEKO
+source "drivers/nadekosu/kernel/Kconfig"
 endif
 
 if KSU_XXKSU

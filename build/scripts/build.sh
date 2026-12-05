@@ -6,7 +6,7 @@
 build() {
     mkdir -p out
     if [[ "$DO_REGEN" = "1" ]]; then
-        if [[ "$DO_KSU" = "1" ]] || [[ "$DO_SUKI" = "1" ]] || [[ "$DO_XXKSU" == "1" ]]; then
+        if [[ "$DO_KSU" = "1" ]] || [[ "$DO_SUKI" = "1" ]] || [[ "$DO_XXKSU" == "1" ]] || [[ "$DO_NADEKO" == "1" ]]; then
              log_err "Can't regenerate with SU variant argument"
              exit 1
         fi
@@ -18,6 +18,7 @@ build() {
         [[ "$DO_KSU" == "1" ]] && FRAGMENTS="$FRAGMENTS ksu.config"
         [[ "$DO_SUKI" == "1" ]] && FRAGMENTS="$FRAGMENTS sukisu.config"
         [[ "$DO_XXKSU" == "1" ]] && FRAGMENTS="$FRAGMENTS xxksu.config"
+        [[ "$DO_NADEKO" == "1" ]] && FRAGMENTS="$FRAGMENTS nadeko.config"
         [ "$DROIDSPACES" = "1" ] && [ "$DO_REGEN" != "1" ] && FRAGMENTS="$FRAGMENTS droidspaces.config"
         if [[ "$CKB_CRASHKEY" == "1" ]]; then
             FRAGMENTS="$FRAGMENTS crash_key.config"
@@ -53,10 +54,10 @@ build() {
     fi
 
     if [[ "$IS_RELEASE" == "1" ]]; then
-        VERSION_STR="\"-Floppy-$FK_VER-$CK_TYPE_SHORT-release\""
+        VERSION_STR="\"-Pandora-$PK_VER-$CK_TYPE_SHORT-release\""
         VERSION_NOAUTO=1
     else
-        VERSION_STR="\"-Floppy-$FK_VER-$CK_TYPE_SHORT\""
+        VERSION_STR="\"-Pandora-$PK_VER-$CK_TYPE_SHORT\""
     fi
 
     if [[ "$CKB_CRASHKEY" == "1" ]]; then

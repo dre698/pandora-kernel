@@ -1,0 +1,102 @@
+name: Build Pandora Kernel
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "Device"
+        type: choice
+        default: ginkgo
+        options: [ginkgo, laurel_sprout, mitrinket]
+      variant:
+        description: "SU variant"
+        type: choice
+        default: nadeko
+        options: [nadeko, vanilla]
+      clean:
+        description: "Clean build"
+        type: boolean
+        default: false
+
+env:
+  TZ: Asia/Jakarta
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lz4 brotli flex bc cpio kmod zip ccache binutils-aarch64-linux-gnu libtinfo5 python3
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: pandora
+
+      - name: NadekoSU version info
+        id: nadeko
+        run: |
+          git clone -q --bare --filter=blob:none https://github.com/dre698/NadekoSU /tmp/nadeko.git
+          cd /tmp/nadeko.git
+          echo "version=$(expr 33300 + $(git rev-list --count main))" >> "$GITHUB_OUTPUT"
+          echo "tag=$(git describe --abbrev=0 --tags main 2>/dev/null || echo v4.1.0)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse --short=8 main)" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Telegram secrets
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          printf '%s' "$TG_BOT_TOKEN" > bot_token
+          printf '%s' "$TG_CHAT_ID" > chat_test
+          printf '%s' "$TG_CHAT_ID" > chat
+
+      - name: Build
+        working-directory: pandora
+        env:
+          WP: ${{ github.workspace }}
+          NADEKO_VERSION: ${{ steps.nadeko.outputs.version }}
+          NADEKO_TAG: ${{ steps.nadeko.outputs.tag }}
+          NADEKO_SHA: ${{ steps.nadeko.outputs.sha }}
+          NADEKO_BRANCH: main
+          KERNEL_URL: https://github.com/${{ github.repository }}
+        run: |
+          OPTS=""
+          [ "${{ inputs.variant }}" = "nadeko" ] && OPTS="n"
+          [ "${{ inputs.clean }}" = "true" ] && OPTS="${OPTS}c"
+          bash do_build.sh "${{ inputs.device }}" "$OPTS"
+
+      - name: Locate zip
+        id: zip
+        run: |
+          ZIP=$(ls pandora/build/Pandora_*.zip | head -n1)
+          echo "path=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$ZIP")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.zip.outputs.name }}
+          path: ${{ steps.zip.outputs.path }}
+
+      - name: Send to Telegram
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_THREAD_ID: ${{ secrets.TG_THREAD_ID }}
+        run: |
+          ZIP="${{ steps.zip.outputs.path }}"
+          MD5=$(md5sum "$ZIP" | cut -d' ' -f1)
+          CAPTION="Pandora Kernel
+          Device: ${{ inputs.device }}
+          Variant: ${{ inputs.variant }}
+          NadekoSU: ${{ steps.nadeko.outputs.tag }}-${{ steps.nadeko.outputs.sha }} (${{ steps.nadeko.outputs.version }})
+          Commit: ${GITHUB_SHA::7}
+          MD5: $MD5"
+          ARGS=(--form-string "chat_id=$TG_CHAT_ID" --form-string "caption=$CAPTION" -F "document=@$ZIP")
+          [ -n "$TG_THREAD_ID" ] && ARGS+=(--form-string "message_thread_id=$TG_THREAD_ID")
+          curl -fsSL "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument" "${ARGS[@]}"

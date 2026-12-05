@@ -437,7 +437,7 @@ static void input_handle_event(struct input_dev *dev,
  * axis, etc.
  */
 #ifdef CONFIG_KSU_MANUAL_HOOK
-#if defined(CONFIG_KSU_SUKI) && defined(CONFIG_KSU_SUSFS)
+#if (defined(CONFIG_KSU_SUKI) || defined(CONFIG_KSU_NADEKO)) && defined(CONFIG_KSU_SUSFS)
 #include <linux/jump_label.h>
 extern struct static_key_false ksu_input_hook_key_false;
 #else
@@ -452,7 +452,7 @@ void input_event(struct input_dev *dev,
 	unsigned long flags;
 
 #ifdef CONFIG_KSU_MANUAL_HOOK
-#if defined(CONFIG_KSU_SUKI) && defined(CONFIG_KSU_SUSFS)
+#if (defined(CONFIG_KSU_SUKI) || defined(CONFIG_KSU_NADEKO)) && defined(CONFIG_KSU_SUSFS)
 	if (static_branch_unlikely(&ksu_input_hook_key_false))
 #else
 	if (unlikely(ksu_input_hook))

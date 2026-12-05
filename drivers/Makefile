@@ -196,4 +196,5 @@ obj-y += fstabdt_disable/
 # Kernel SU variants
 obj-$(CONFIG_KSU_NEXT)		+= kernelsu/kernel/
 obj-$(CONFIG_KSU_SUKI)		+= sukisu/kernel/
+obj-$(CONFIG_KSU_NADEKO)	+= nadekosu/kernel/
 obj-$(CONFIG_KSU_XXKSU)		+= xxksu/kernel/

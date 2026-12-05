@@ -569,7 +569,7 @@ static inline void file_pos_write(struct file *file, loff_t pos)
 }
 
 #ifdef CONFIG_KSU_MANUAL_HOOK
-#if !defined(CONFIG_KSU_SUKI) && (defined(CONFIG_KSU_NEXT) || defined(CONFIG_KSU_RKSU))
+#if !defined(CONFIG_KSU_SUKI) && !defined(CONFIG_KSU_NADEKO) && (defined(CONFIG_KSU_NEXT) || defined(CONFIG_KSU_RKSU))
 extern bool ksu_vfs_read_hook __read_mostly;
 #if defined(CONFIG_KSU_NEXT)
 extern void ksu_handle_sys_read(unsigned int fd);
@@ -586,7 +586,7 @@ SYSCALL_DEFINE3(read, unsigned int, fd, char __user *, buf, size_t, count)
 	ssize_t ret = -EBADF;
 
 #ifdef CONFIG_KSU_MANUAL_HOOK
-#if !defined(CONFIG_KSU_SUKI) && (defined(CONFIG_KSU_NEXT) || defined(CONFIG_KSU_RKSU))
+#if !defined(CONFIG_KSU_SUKI) && !defined(CONFIG_KSU_NADEKO) && (defined(CONFIG_KSU_NEXT) || defined(CONFIG_KSU_RKSU))
 	if (unlikely(ksu_vfs_read_hook))
 #if defined(CONFIG_KSU_NEXT)
 		ksu_handle_sys_read(fd);
