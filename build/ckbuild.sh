@@ -50,6 +50,8 @@ case "$TARGET_DEVICE" in
         ;;
 esac
 
+AK3_BRANCH="${AK3_BRANCH_OVERRIDE:-$AK3_BRANCH}"
+
 # Workspace
 WP="${WP:-$(realpath "$PWD/../")}"
 
@@ -67,7 +69,7 @@ fi
 DEFAULT_DEFCONFIG="vendor/trinket-perf_defconfig"
 BASE_FRAGMENT="vendor/xiaomi-trinket.config"
 KERNEL_URL="${KERNEL_URL:-https://github.com/${GITHUB_REPOSITORY:-pandora/pandora-kernel}}"
-AK3_URL="https://github.com/Flopster101/AnyKernel3"
+AK3_URL="${AK3_URL:-https://github.com/Flopster101/AnyKernel3}"
 SECONDS=0 # builtin bash timer
 DATE="$(date '+%Y%m%d-%H%M')"
 BUILD_HOST="$USER@$(hostname)"

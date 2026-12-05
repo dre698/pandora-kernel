@@ -6,8 +6,8 @@ on:
       device:
         description: "Device"
         type: choice
-        default: ginkgo
-        options: [ginkgo, laurel_sprout, mitrinket]
+        default: mitrinket
+        options: [mitrinket, ginkgo, laurel_sprout]
       variant:
         description: "SU variant"
         type: choice
@@ -64,6 +64,8 @@ jobs:
           NADEKO_SHA: ${{ steps.nadeko.outputs.sha }}
           NADEKO_BRANCH: main
           KERNEL_URL: https://github.com/${{ github.repository }}
+          AK3_URL: https://github.com/dre698/AnyKernel3
+          AK3_BRANCH_OVERRIDE: pandora
         run: |
           OPTS=""
           [ "${{ inputs.variant }}" = "nadeko" ] && OPTS="n"
