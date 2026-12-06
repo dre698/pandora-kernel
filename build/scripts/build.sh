@@ -54,10 +54,10 @@ build() {
     fi
 
     if [[ "$IS_RELEASE" == "1" ]]; then
-        VERSION_STR="\"-Pandora-$PK_VER-$CK_TYPE_SHORT-release\""
+        VERSION_STR="\"-Pandora\""
         VERSION_NOAUTO=1
     else
-        VERSION_STR="\"-Pandora-$PK_VER-$CK_TYPE_SHORT\""
+        VERSION_STR="\"-Pandora\""
     fi
 
     if [[ "$CKB_CRASHKEY" == "1" ]]; then
@@ -67,9 +67,8 @@ build() {
 
     scripts/config --file "$KDIR/out/.config" --set-val LOCALVERSION "$VERSION_STR"
 
-    if [[ "$VERSION_NOAUTO" == "1" ]]; then
-        scripts/config --file "$KDIR/out/.config" --disable LOCALVERSION_AUTO
-    fi
+    # Always drop the -g<sha> suffix from the version string
+    scripts/config --file "$KDIR/out/.config" --disable LOCALVERSION_AUTO
 
     if [[ "$DO_FLTO" == "1" ]]; then
         scripts/config --file "$KDIR/out/.config" --enable CONFIG_LTO_CLANG
