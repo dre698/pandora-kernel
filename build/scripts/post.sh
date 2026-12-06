@@ -45,6 +45,9 @@ post_build() {
     else
         cp "$OUT_DTBO" "$AK3_DIR"
         cp "$OUT_DTB" "$AK3_DIR/dtb"
+        # Device-named copies for the unified installer
+        cp "$OUT_DTBO" "$AK3_DIR/dtbo-$CODENAME.img"
+        cp "$OUT_DTB" "$AK3_DIR/dtb-$CODENAME"
     fi
     rm -f *zip
 

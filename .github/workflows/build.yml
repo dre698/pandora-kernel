@@ -6,8 +6,8 @@ on:
       device:
         description: "Device"
         type: choice
-        default: mitrinket
-        options: [mitrinket, ginkgo, laurel_sprout]
+        default: ginkgo
+        options: [ginkgo, mitrinket, laurel_sprout]
       variant:
         description: "SU variant"
         type: choice
