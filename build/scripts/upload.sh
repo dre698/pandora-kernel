@@ -20,6 +20,7 @@ tgs() {
     MD5=$(md5sum "$1" | cut -d' ' -f1)
     curl -fsSL -X POST -F document=@"$1" https://api.telegram.org/bot"${TELEGRAM_BOT_TOKEN}"/sendDocument \
         -F "chat_id=${TELEGRAM_CHAT_ID}" \
+        ${TG_THREAD_ID:+-F "message_thread_id=${TG_THREAD_ID}"} \
         -F "parse_mode=Markdown" \
         -F "disable_web_page_preview=true" \
         -F "caption=${CAPTION_BUILD}*MD5*: \`$MD5\`" &>/dev/null
